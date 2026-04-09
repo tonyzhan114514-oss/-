@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>内在灵魂共鸣测试 - 发现你的隐藏人格</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        .progress-bar {
+            transition: width 0.4s ease-in-out;
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            border-color: #6366f1;
+            background-color: #f5f3ff;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading-dots:after {
+            content: '.';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+            80%, 100% { content: ''; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-md glass-card p-8 min-h-[500px] flex flex-col">
+        <!-- 欢迎界面 -->
+        <div id="welcome-screen" class="text-center space-y-6">
+            <h1 class="text-3xl font-bold text-gray-800">内在灵魂共鸣测试</h1>
+            <p class="text-gray-600 leading-relaxed">
+                本测试由国际行为分析研究中心提供支持，通过对多维度的潜意识偏好进行深度建模，精准分析出您最契合的艺术灵魂原形。
+            </p>
+            <div class="bg-indigo-50 p-4 rounded-xl text-sm text-indigo-700 italic">
+                “灵魂是不断流动的能量，每个人都在寻找某种共振。”
+            </div>
+            <button onclick="startTest()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg transition duration-300">
+                开始深度探索
+            </button>
+            <p class="text-xs text-gray-400">预计耗时：2分钟 | 已有 1,240,591 人参与</p>
+        </div>
+
+        <!-- 测试题目界面 -->
+        <div id="test-screen" class="hidden flex-col h-full">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">题目 <span id="current-index">1</span> / 10</span>
+                <span id="percentage" class="text-xs text-gray-400">10%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-1.5 mb-8">
+                <div id="progress" class="progress-bar bg-indigo-600 h-1.5 rounded-full" style="width: 10%"></div>
+            </div>
+
+            <div id="question-container" class="flex-grow fade-in">
+                <h2 id="question-text" class="text-xl font-medium text-gray-800 mb-8 leading-snug">正在加载问题...</h2>
+                <div id="options-space" class="space-y-4">
+                    <!-- 选项将通过 JS 生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载分析界面 -->
+        <div id="loading-screen" class="hidden flex-col items-center justify-center space-y-6 py-12">
+            <div class="relative w-20 h-20">
+                <div class="absolute inset-0 border-4 border-indigo-100 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-indigo-600 rounded-full border-t-transparent animate-spin"></div>
+            </div>
+            <div class="text-center">
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">深度人格建模中</h3>
+                <p class="text-gray-500 text-sm loading-dots">正在同步神经网络数据</p>
+            </div>
+            <div class="w-full space-y-2 px-8">
+                <div class="h-1 bg-gray-100 rounded-full overflow-hidden">
+                    <div id="fake-load" class="h-full bg-green-500" style="width: 0%"></div>
+                </div>
+                <div id="load-status" class="text-[10px] text-gray-400 text-center uppercase tracking-treset">初始化权重参数...</div>
+            </div>
+        </div>
+
+        <!-- 结果界面 -->
+        <div id="result-screen" class="hidden fade-in text-center flex-col items-center">
+            <div class="mb-2">
+                <span class="px-3 py-1 bg-yellow-100 text-yellow-700 text-xs font-bold rounded-full uppercase">分析报告已生成</span>
+            </div>
+            <!-- 修改了这里的文案 -->
+            <h2 class="text-gray-500 text-sm mb-1 font-medium">其实，你喜欢</h2>
+            <h1 id="result-name" class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 mb-6"></h1>
+            
+            <div class="bg-gray-50 p-6 rounded-2xl mb-8 text-left border border-gray-100">
+                <p id="result-desc" class="text-gray-700 leading-relaxed italic text-sm"></p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 w-full mb-8">
+                <div class="bg-blue-50 p-2 rounded-lg">
+                    <div class="text-[10px] text-gray-400 uppercase">匹配度</div>
+                    <div class="text-indigo-600 font-bold">99.2%</div>
+                </div>
+                <div class="bg-pink-50 p-2 rounded-lg">
+                    <div class="text-[10px] text-gray-400 uppercase">稀有度</div>
+                    <div class="text-pink-600 font-bold">SSR</div>
+                </div>
+                <div class="bg-green-50 p-2 rounded-lg">
+                    <div class="text-[10px] text-gray-400 uppercase">共鸣指数</div>
+                    <div class="text-green-600 font-bold">A+</div>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full py-3 text-indigo-600 font-medium border-2 border-indigo-600 rounded-xl hover:bg-indigo-50 transition">
+                重新测试
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "在宁静的周末，你更倾向于哪种休息方式？", a: ["阅读一本未知的书", "去陌生的街头散步", "与三两好友小聚", "在家里彻底放空"] },
+            { q: "当你在咖啡馆点单时，通常会选择：", a: ["一直喝的那款经典", "本季主推的新品", "随机让店员推荐", "根据心情临时决定"] },
+            { q: "看到地平线上的落日，你脑海中浮现的第一个词是？", a: ["希望", "永恒", "自由", "告别"] },
+            { q: "你如何看待生活中的“不确定性”？", a: ["让人感到焦虑", "生活的调味剂", "成长的契机", "无法避免的常态"] },
+            { q: "如果你拥有一门超能力，你希望是：", a: ["瞬间移动", "预知未来", "读心术", "改变他人的记忆"] },
+            { q: "在艺术展中，最吸引你目光的作品通常是：", a: ["色彩斑斓的油画", "极简风格的雕塑", "具有冲击力的摄影", "互动式的装置艺术"] },
+            { q: "面对压力时，你下意识的反应通常是：", a: ["寻找逻辑化的解决方案", "向亲近的人倾诉", "运动或听音乐排解", "独处并自我消化"] },
+            { q: "你认为一个人最迷人的品质是什么？", a: ["极致的温柔", "坚定的自信", "幽默感与智慧", "神秘感与独立"] },
+            { q: "如果穿越回古代，你希望自己的身份是：", a: ["游历四方的诗人", "深藏不露的侠客", "指点江山的谋士", "偏安一隅的隐士"] },
+            { q: "最后，用一种颜色来形容你当下的内心：", a: ["静谧的深海蓝", "热烈的枫叶红", "纯粹的象牙白", "深邃的墨黑色"] }
+        ];
+
+        const results = [
+            { 
+                name: "虞书欣", 
+                desc: "你的灵魂中蕴藏着一种极具感染力的生命力。你像春日的暖阳，既有纯真浪漫的一面，又具备在逆境中自我疗愈的韧性。这种灵动与率真，是你独特的魅力标签。" 
+            },
+            { 
+                name: "赵露思", 
+                desc: "你拥有极佳的亲和力和一种如邻家女孩般的温润气质。在复杂的世界里，你总能保持一份内心的松弛感，用幽默和乐观去化解生活中的棱角，让人如沐春风。" 
+            },
+            { 
+                name: "张元英", 
+                desc: "你追求卓越与精致，骨子里透着一种追求完美的自律。你的灵魂是璀璨而坚定的，无论走到哪里都能成为焦点，但在光芒之下，你更有着清晰的自我规划与方向。" 
+            },
+            { 
+                name: "柳智敏", 
+                desc: "你的身上散发着一种冷峻与温柔并存的高级感。你既拥有强大的气场，又具备深刻的洞察力。这种超脱于庸常的知性魅力，让你在人群中显得独一无二。" 
+            }
+        ];
+
+        let currentStep = 0;
+
+        function startTest() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('test-screen').classList.remove('hidden');
+            document.getElementById('test-screen').classList.add('flex');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const container = document.getElementById('question-container');
+            container.classList.remove('fade-in');
+            void container.offsetWidth; // 触发重绘
+            container.classList.add('fade-in');
+
+            const q = questions[currentStep];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('current-index').innerText = currentStep + 1;
+            document.getElementById('percentage').innerText = ((currentStep + 1) * 10) + '%';
+            document.getElementById('progress').style.width = ((currentStep + 1) * 10) + '%';
+
+            const optionsSpace = document.getElementById('options-space');
+            optionsSpace.innerHTML = '';
+            q.a.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-xl bg-white shadow-sm text-gray-700 border border-gray-100 hover:shadow-md";
+                btn.innerText = option;
+                btn.onclick = () => nextStep();
+                optionsSpace.appendChild(btn);
+            });
+        }
+
+        function nextStep() {
+            if (currentStep < questions.length - 1) {
+                currentStep++;
+                renderQuestion();
+            } else {
+                showLoading();
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('test-screen').classList.add('hidden');
+            document.getElementById('loading-screen').classList.remove('hidden');
+            document.getElementById('loading-screen').classList.add('flex');
+
+            let progress = 0;
+            const bar = document.getElementById('fake-load');
+            const status = document.getElementById('load-status');
+            const statusMsgs = ["正在对比性格图谱...", "正在检索灵魂数据库...", "计算共鸣偏斜度...", "匹配最终结果..."];
+            
+            const interval = setInterval(() => {
+                progress += 2;
+                bar.style.width = progress + '%';
+                
+                if (progress % 25 === 0) {
+                    status.innerText = statusMsgs[Math.floor(progress/25) - 1] || "生成报告中...";
+                }
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    showResult();
+                }
+            }, 50);
+        }
+
+        function showResult() {
+            // 核心逻辑：完全随机选择结果
+            const randomIndex = Math.floor(Math.random() * results.length);
+            const finalResult = results[randomIndex];
+
+            document.getElementById('loading-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('result-screen').classList.add('flex');
+
+            document.getElementById('result-name').innerText = finalResult.name;
+            document.getElementById('result-desc').innerText = finalResult.desc;
+        }
+    </script>
+</body>
+</html>
